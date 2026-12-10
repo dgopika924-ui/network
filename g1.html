@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS // Cyber Threat & Security Dashboard</title>
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --panel-bg: #111827;
+            --border-color: #1f2937;
+            --neon-green: #10b981;
+            --neon-cyan: #06b6d4;
+            --alert-red: #ef4444;
+            --alert-amber: #f59e0b;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--alert-red);
+            border-color: var(--alert-red);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="password"] {
+            flex: 1;
+            background: #030712;
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        button {
+            background-color: var(--neon-cyan);
+            color: #030712;
+            font-weight: bold;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .result-box {
+            background: #030712;
+            border-left: 3px solid var(--neon-cyan);
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            min-height: 70px;
+            white-space: pre-wrap;
+        }
+
+        .meter-bar {
+            height: 8px;
+            width: 100%;
+            background: #1f2937;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .log-container {
+            grid-column: 1 / -1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+        }
+
+        .sev-high { color: var(--alert-red); font-weight: bold; }
+        .sev-med { color: var(--alert-amber); }
+        .sev-low { color: var(--neon-green); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">[AEGIS // SEC-OPS]</div>
+        <div id="backend-status" class="status-badge offline">API: DISCONNECTED</div>
+    </header>
+
+    <div class="grid">
+        <!-- Module 1: IOC / URL Scanner -->
+        <div class="card">
+            <h2>01 // THREAT & URL SCANNER</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                Analyze URLs or IP addresses against Python backend threat heuristics.
+            </p>
+            <div class="input-group">
+                <input type="text" id="target-input" placeholder="e.g., http://login-verify-bank.xyz">
+                <button onclick="scanTarget()">SCAN</button>
+            </div>
+            <div id="scan-result" class="result-box">Awaiting target input...</div>
+        </div>
+
+        <!-- Module 2: Password Entropy & Breach Audit -->
+        <div class="card">
+            <h2>02 // CREDENTIAL ENTROPY AUDIT</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                Calculate cryptographic entropy and check against weak patterns.
+            </p>
+            <div class="input-group">
+                <input type="password" id="password-input" placeholder="Enter test passphrase..." oninput="checkPasswordLocal()">
+                <button onclick="auditPasswordBackend()">DEEP AUDIT</button>
+            </div>
+            <div class="meter-bar">
+                <div id="strength-fill" class="meter-fill"></div>
+            </div>
+            <div id="password-result" class="result-box">Entropy: 0 bits | Status: Idle</div>
+        </div>
+
+        <!-- Module 3: Live Intrusion Detection Logs -->
+        <div class="card log-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="border: none; margin: 0;">03 // LIVE IDS / FIREWALL TELEMETRY</h2>
+                <button onclick="fetchLogs()">REFRESH LOGS</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>TIMESTAMP</th>
+                        <th>SOURCE IP</th>
+                        <th>EVENT TYPE</th>
+                        <th>SEVERITY</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-body">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                            Connect Python backend on port 5000 to stream live telemetry...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:5000/api";
+
+        // Check if Python Backend is reachable
+        async function checkHealth() {
+            const badge = document.getElementById("backend-status");
+            try {
+                const res = await fetch(`${API_BASE}/health`);
+                if (res.ok) {
+                    badge.textContent = "API: ONLINE (PYTHON)";
+                    badge.classList.remove("offline");
+                    fetchLogs();
+                }
+            } catch (e) {
+                badge.textContent = "API: OFFLINE (LOCAL MODE)";
+                badge.classList.add("offline");
+            }
+        }
+
+        // Send URL/IP to Python Backend for Threat Analysis
+        async function scanTarget() {
+            const target = document.getElementById("target-input").value.trim();
+            const output = document.getElementById("scan-result");
+            if (!target) return;
+
+            output.textContent = "[*] Querying Python threat engine...";
+
+            try {
+                const response = await fetch(`${API_BASE}/scan`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ target })
+                });
+                const data = await response.json();
+                output.textContent = `TARGET: ${data.target}\nRISK SCORE: ${data.risk_score}/100\nVERDICT: ${data.verdict}\nFLAGS: ${data.flags.join(", ") || "None"}`;
+            } catch (err) {
+                output.textContent = "[!] Backend unreachable. Ensure app.py is running on port 5000.";
+            }
+        }
+
+        // Real-time client-side password entropy estimator
+        function checkPasswordLocal() {
+            const pwd = document.getElementById("password-input").value;
+            const fill = document.getElementById("strength-fill");
+            const resBox = document.getElementById("password-result");
+
+            let pool = 0;
+            if (/[a-z]/.test(pwd)) pool += 26;
+            if (/[A-Z]/.test(pwd)) pool += 26;
+            if (/[0-9]/.test(pwd)) pool += 10;
+            if (/[^a-zA-Z0-9]/.test(pwd)) pool += 32;
+
+            const entropy = pwd.length > 0 ? Math.round(pwd.length * Math.log2(pool)) : 0;
+            const pct = Math.min((entropy / 100) * 100, 100);
+
+            fill.style.width = `${pct}%`;
+            if (entropy < 40) fill.style.backgroundColor = "#ef4444";
+            else if (entropy < 70) fill.style.backgroundColor = "#f59e0b";
+            else fill.style.backgroundColor = "#10b981";
+
+            resBox.textContent = `Local Entropy: ${entropy} bits | Length: ${pwd.length}`;
+        }
+
+        // Send password hash/length audit to Python Backend
+        async function auditPasswordBackend() {
+            const pwd = document.getElementById("password-input").value;
+            const resBox = document.getElementById("password-result");
+            if (!pwd) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/audit-password`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password: pwd })
+                });
+                const data = await response.json();
+                resBox.textContent = `SHA-256 Prefix: ${data.sha256_prefix}...\nBackend Verdict: ${data.status}\nRecommendation: ${data.advice}`;
+            } catch (err) {
+                resBox.textContent = "[!] Backend unreachable for deep audit.";
+            }
+        }
+
+        // Fetch simulated IDS logs from Python
+        async function fetchLogs() {
+            const tbody = document.getElementById("logs-body");
+            try {
+                const response = await fetch(`${API_BASE}/logs`);
+                const logs = await response.json();
+                tbody.innerHTML = logs.map(log => `
+                    <tr>
+                        <td>${log.timestamp}</td>
+                        <td>${log.ip}</td>
+                        <td>${log.event}</td>
+                        <td class="sev-${log.severity.toLowerCase()}">${log.severity}</td>
+                        <td>${log.action}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.warn("Could not fetch logs from Python backend.");
+            }
+        }
+
+        // Initialize on load
+        window.onload = checkHealth;
+    </script>
+</body>
+</html>
